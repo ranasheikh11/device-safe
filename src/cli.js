@@ -11,6 +11,7 @@ const HELP = `
     repo-shield clone <url> [folder]   Download to quarantine, scan, then check out only if safe
     repo-shield scan  [path]           Scan a folder/file already on disk (e.g. extracted ZIP)
     repo-shield setup                  Scan every push + make \`git clone\` safe automatically
+    repo-shield status                 Show whether protection is active
     repo-shield teardown               Undo setup
 
   Clone options (same as git clone)
@@ -97,6 +98,7 @@ export async function main(argv) {
       case 'scan': return await (await import('./commands/scan.js')).scanCommand(positional, flags);
       case 'pre-push': return await (await import('./commands/pre-push.js')).prePushCommand(positional, flags);
       case 'setup': return await (await import('./commands/setup.js')).setupCommand(positional, flags);
+      case 'status': return await (await import('./commands/setup.js')).statusCommand(positional, flags);
       case 'teardown': return await (await import('./commands/setup.js')).teardownCommand(positional, flags);
       default:
         console.error(color.red(`  ✖ Unknown command "${command}"`));

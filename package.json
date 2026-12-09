@@ -1,10 +1,11 @@
 {
-  "name": "repo-shield",
+  "name": "device-safe",
   "version": "1.0.0",
   "description": "Scan Git repositories for malware, backdoors and leaked secrets BEFORE they touch your machine. Zero dependencies.",
   "type": "module",
   "bin": {
-    "repo-shield": "bin/repo-shield.js"
+    "repo-shield": "bin/repo-shield.js",
+    "device-safe": "bin/repo-shield.js"
   },
   "files": [
     "bin/",
@@ -32,10 +33,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ranasheikh11/repo-shield.git"
+    "url": "git+https://github.com/ranasheikh11/device-safe.git"
   },
-  "homepage": "https://github.com/ranasheikh11/repo-shield#readme",
+  "homepage": "https://github.com/ranasheikh11/device-safe#readme",
   "bugs": {
-    "url": "https://github.com/ranasheikh11/repo-shield/issues"
+    "url": "https://github.com/ranasheikh11/device-safe/issues"
   }
 }

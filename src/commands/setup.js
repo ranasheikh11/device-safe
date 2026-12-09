@@ -32,7 +32,7 @@ const hooksDir = () => path.join(homeDir(), 'hooks');
 
 function hookScript() {
   return `#!/bin/sh
-# Managed by repo-shield (https://github.com/ranasheikh11/repo-shield). Remove with: repo-shield teardown
+# Managed by repo-shield (https://github.com/ranasheikh11/device-safe). Remove with: repo-shield teardown
 NODE=${shQuote(slash(process.execPath))}
 SHIELD=${shQuote(slash(binPath()))}
 hook_name=$(basename "$0")
@@ -40,7 +40,7 @@ hook_name=$(basename "$0")
 run_shield() {
   if [ -f "$SHIELD" ] && [ -f "$NODE" ]; then "$NODE" "$SHIELD" "$@"; return $?; fi
   if command -v repo-shield >/dev/null 2>&1; then repo-shield "$@"; return $?; fi
-  echo "repo-shield: not found. Reinstall it (npm i -g github:ranasheikh11/repo-shield) or run: repo-shield teardown" >&2
+  echo "repo-shield: not found. Reinstall it (npm i -g github:ranasheikh11/device-safe) or run: repo-shield teardown" >&2
   return 1
 }
 
@@ -194,5 +194,35 @@ export async function teardownCommand() {
     if (fs.existsSync(file) && replaceBlock(file, null)) console.log(color.green(`  ✔ Cleaned ${file}`));
   }
   console.log(color.gray('  repo-shield integration removed. Open a new terminal.'));
+  return 0;
+}
+
+export async function statusCommand() {
+  const { findClamscan } = await import('../clamav.js');
+  const { VERSION } = await import('../util.js');
+  const ok = (t) => console.log(color.green(`  ✔ ${t}`));
+  const no = (t, fix) => console.log(color.yellow(`  ✖ ${t}`) + (fix ? color.gray(`  → ${fix}`) : ''));
+  console.log(color.bold(`\n  🛡  repo-shield ${VERSION} status\n`));
+
+  let gitVersion = '';
+  try { gitVersion = (await runGit(['--version'])).toString().trim(); } catch {}
+  gitVersion ? ok(gitVersion) : no('git not found', 'install Git first');
+  ok(`Node.js ${process.versions.node}`);
+
+  const hooks = await currentGlobalHooksPath();
+  if (hooks && path.resolve(hooks) === path.resolve(hooksDir()) && fs.existsSync(path.join(hooksDir(), 'pre-push'))) {
+    ok('Push protection ACTIVE (every git push is scanned)');
+  } else no('Push protection not active', 'repo-shield setup');
+
+  const profiles = shellProfiles().filter(({ file }) => fs.existsSync(file) && fs.readFileSync(file, 'utf8').includes(START));
+  if (profiles.length) ok(`Clone protection ACTIVE in: ${profiles.map((p) => p.file).join(', ')}`);
+  else no('Clone protection not active (plain git clone is not scanned)', 'repo-shield setup');
+  if (profiles.length && !process.env.REPO_SHIELD_SHELL_CHECK) {
+    console.log(color.gray('    (open a NEW terminal after setup for it to take effect)'));
+  }
+
+  const clam = findClamscan();
+  clam ? ok(`ClamAV antivirus found (${clam})`) : no('ClamAV antivirus not installed (optional)', process.platform === 'darwin' ? 'brew install clamav && freshclam' : 'https://www.clamav.net/downloads');
+  console.log('');
   return 0;
 }
